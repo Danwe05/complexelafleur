@@ -2,6 +2,7 @@ import { getSettings } from "@/lib/data";
 import { getAdminDict } from "@/lib/admin-i18n";
 import { saveSettings } from "../actions";
 import { requireAdmin } from "@/lib/admin-auth";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   await requireAdmin();
@@ -107,7 +108,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           />
         </div>
         <div className="full">
-          <button className="btn btn-primary" type="submit">{t.save}</button>
+          <SubmitButton className="btn btn-primary">{t.save}</SubmitButton>
         </div>
       </form>
     </>

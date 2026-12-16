@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { sessionClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
 import { getAdminDict } from "@/lib/admin-i18n";
+import { SubmitButton } from "@/components/SubmitButton";
 
 async function login(formData: FormData) {
   "use server";
@@ -38,6 +39,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <p className="muted">{t.loginLead}</p>
       {error === "credentials" && <p className="alert alert-error">{t.loginBad}</p>}
       {error === "forbidden" && <p className="alert alert-error">{t.loginForbidden}</p>}
+      {error === "server" && <p className="alert alert-error">{t.loginServer}</p>}
       <form action={login} style={{ display: "grid", gap: 16, marginTop: 16 }}>
         <div className="field">
           <label htmlFor="email">{t.loginEmail}</label>
@@ -47,7 +49,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <label htmlFor="password">{t.loginPassword}</label>
           <input id="password" name="password" type="password" required autoComplete="current-password" />
         </div>
-        <button type="submit" className="btn btn-primary">{t.loginSubmit}</button>
+        <SubmitButton className="btn btn-primary">{t.loginSubmit}</SubmitButton>
       </form>
     </main>
   );

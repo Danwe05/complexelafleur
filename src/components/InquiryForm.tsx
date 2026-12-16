@@ -87,7 +87,7 @@ export function InquiryForm({ locale, t, kind, options = [], typeLabel }: Props)
       {/* Champ piège : invisible pour les humains */}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1 }} />
       <div className="full">
-        <button type="submit" className="btn btn-primary" disabled={state === "sending"}>
+        <button type="submit" className={`btn btn-primary${state === "sending" ? " is-loading" : ""}`} disabled={state === "sending"}>
           {state === "sending" ? t.sending : t.send}
         </button>
       </div>

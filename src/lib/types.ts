@@ -79,3 +79,14 @@ export type Booking = {
   created_at: string;
   updated_at: string;
 };
+
+export type RoomBlock = {
+  id: string;
+  room_id: string;
+  start_date: string;
+  /** Dernière nuit indisponible (incluse). */
+  end_date: string;
+  units: number;
+  reason: string | null;
+  created_at: string;
+};

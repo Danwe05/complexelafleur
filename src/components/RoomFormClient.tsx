@@ -241,7 +241,7 @@ export function RoomFormClient({ selected, t, lang }: Props) {
       {/* ── Actions ── */}
       {error && <p className="alert alert-error full" role="alert">{error}</p>}
       <div className="full" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-        <button className="btn btn-primary" type="submit" disabled={busy}>
+        <button className={`btn btn-primary${busy ? " is-loading" : ""}`} type="submit" disabled={busy}>
           {uploading ? t.photoUploading : isNew ? t.addRoom : t.saveChanges}
         </button>
         <button type="button" className="btn btn-ghost btn-ghost-dark" onClick={() => router.push("/admin/rooms")}>

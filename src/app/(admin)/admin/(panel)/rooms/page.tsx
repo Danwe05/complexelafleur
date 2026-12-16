@@ -6,6 +6,7 @@ import type { Room } from "@/lib/types";
 import { DeleteRoomButton } from "@/components/DeleteRoomButton";
 import { toggleRoomActive } from "../actions";
 import { requireAdmin } from "@/lib/admin-auth";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function AdminRoomsPage({
   searchParams,
@@ -74,7 +75,7 @@ export default async function AdminRoomsPage({
                       <form action={toggleRoomActive}>
                         <input type="hidden" name="id" value={r.id} />
                         <input type="hidden" name="active" value={String(!r.active)} />
-                        <button className="btn btn-ghost btn-ghost-dark btn-sm" type="submit">{r.active ? t.hide : t.show}</button>
+                        <SubmitButton className="btn btn-ghost btn-ghost-dark btn-sm">{r.active ? t.hide : t.show}</SubmitButton>
                       </form>
                       <DeleteRoomButton id={r.id} label={t.remove} confirmText={t.confirmDelete} />
                     </div>

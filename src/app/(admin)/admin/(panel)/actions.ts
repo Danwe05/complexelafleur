@@ -8,6 +8,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { getSettings } from "@/lib/data";
 import { notifyGuestDecision } from "@/lib/notify";
 import { sortAmenities } from "@/lib/amenities";
+import { isIsoDate, nightsBetween } from "@/lib/format";
+import { buildGrid, todayDouala } from "@/lib/availability-grid";
 import type { Booking, BookingStatus } from "@/lib/types";
 
 // IMPORTANT : chaque action commence par requireAdmin(). Une server action est
@@ -342,4 +344,55 @@ export async function toggleInquiry(formData: FormData) {
     redirect("/admin/inquiries?error=1");
   }
   redirect("/admin/inquiries");
+}
+
+// ─── Disponibilités : chambres indisponibles ────────────────────────────────
+
+export async function addRoomBlock(formData: FormData) {
+  await requireAdmin();
+  const roomId = str(formData.get("room_id"));
+  const start = str(formData.get("start_date"));
+  const end = str(formData.get("end_date"));
+  const units = int(formData.get("units"), 1);
+  const reason = str(formData.get("reason")).trim().slice(0, 200) || null;
+  const back = (q: string) => `/admin/availability?from=${isIsoDate(start) ? start : todayDouala()}&${q}`;
+
+  if (!roomId || !isIsoDate(start) || !isIsoDate(end) || end < start || units < 1 || nightsBetween(start, end) > 366) {
+    redirect(back("error=invalid"));
+  }
+
+  const db = serviceClient();
+  const { data: room } = await db.from("rooms").select("id, quantity").eq("id", roomId).maybeSingle();
+  if (!room || units > room.quantity) redirect(back("error=invalid"));
+
+  // Refuse si le blocage dépasse le nombre de chambres encore libres sur la période.
+  const days = nightsBetween(start, end) + 1;
+  const [{ data: bookings }, { data: blocks }] = await Promise.all([
+    db.from("bookings").select("room_id, check_in, check_out, status, hold_expires_at")
+      .eq("room_id", roomId).in("status", ["pending", "confirmed", "awaiting_payment"])
+      .lte("check_in", end).gt("check_out", start),
+    db.from("room_blocks").select("room_id, start_date, end_date, units")
+      .eq("room_id", roomId).lte("start_date", end).gte("end_date", start),
+  ]);
+  const grid = buildGrid([{ id: room.id, quantity: room.quantity }], bookings ?? [], blocks ?? [], start, days)[room.id];
+  if (grid.some((c) => c.free < units)) redirect(back("error=conflict"));
+
+  const { error } = await db.from("room_blocks").insert({ room_id: roomId, start_date: start, end_date: end, units, reason });
+  if (error) {
+    console.error("addRoomBlock failed", error);
+    redirect(back("error=save"));
+  }
+  redirect(back("saved=1"));
+}
+
+export async function deleteRoomBlock(formData: FormData) {
+  await requireAdmin();
+  const id = str(formData.get("id"));
+  if (!id) redirect("/admin/availability");
+  const { error } = await serviceClient().from("room_blocks").delete().eq("id", id);
+  if (error) {
+    console.error("deleteRoomBlock failed", error);
+    redirect("/admin/availability?error=save");
+  }
+  redirect("/admin/availability?removed=1");
 }

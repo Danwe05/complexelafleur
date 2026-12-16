@@ -5,6 +5,7 @@ import type { Booking } from "@/lib/types";
 import { getAdminDict } from "@/lib/admin-i18n";
 import { requireAdmin } from "@/lib/admin-auth";
 import { decideBooking, markRefunded } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const filterKeys = ["pending", "awaiting_payment", "confirmed", "refund", "closed", "all"] as const;
 
@@ -155,26 +156,29 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                     </td>
                     <td data-label={t.colActions}>
                       <div className="row-actions">
+                        <Link href={`/admin/bookings/${b.id}/print`} target="_blank" className="btn btn-ghost btn-ghost-dark btn-sm">
+                          🖨 {t.print}
+                        </Link>
                         {canDecide && (
                           <form action={decideBooking}>
                             <input type="hidden" name="id" value={b.id} />
                             <input type="hidden" name="decision" value="confirmed" />
-                            <button className="btn btn-ok btn-sm" type="submit">{t.confirm}</button>
+                            <SubmitButton className="btn btn-ok btn-sm">{t.confirm}</SubmitButton>
                           </form>
                         )}
                         {["pending", "awaiting_payment", "confirmed"].includes(b.status) && (
                           <form action={decideBooking}>
                             <input type="hidden" name="id" value={b.id} />
                             <input type="hidden" name="decision" value={b.status === "confirmed" ? "cancelled" : "declined"} />
-                            <button className="btn btn-danger btn-sm" type="submit">
+                            <SubmitButton className="btn btn-danger btn-sm">
                               {b.status === "confirmed" ? t.cancel : t.decline}
-                            </button>
+                            </SubmitButton>
                           </form>
                         )}
                         {b.payment_status === "refund_due" && (
                           <form action={markRefunded}>
                             <input type="hidden" name="id" value={b.id} />
-                            <button className="btn btn-ghost btn-ghost-dark btn-sm" type="submit">{t.markRefunded}</button>
+                            <SubmitButton className="btn btn-ghost btn-ghost-dark btn-sm">{t.markRefunded}</SubmitButton>
                           </form>
                         )}
                       </div>

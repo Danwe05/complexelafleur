@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { dictionaries, isLocale } from "@/lib/i18n/dictionaries";
 import { getSettings } from "@/lib/data";
 import { displayPhone, formatHour, telHref, waBookingMessage, waHref } from "@/lib/contact";
+import { NavProgress } from "@/components/NavProgress";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +63,7 @@ export default async function SiteLayout({
   return (
     <html lang={locale}>
       <body>
+        <NavProgress />
         <a href="#contenu" className="sr-only">Contenu principal</a>
         <SiteHeader locale={locale} t={t.nav} name={s.hotel_name} contacts={contacts} />
         <main id="contenu">{children}</main>

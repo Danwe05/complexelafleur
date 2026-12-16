@@ -145,7 +145,7 @@ export function BookingFlow({ locale, rooms, nights, checkIn, checkOut, guests, 
               {error && <p className="alert alert-error">{error}</p>}
             </div>
             <p style={{ marginTop: 16 }}>
-              <button type="submit" className="btn btn-primary" disabled={submitting}>
+              <button type="submit" className={`btn btn-primary${submitting ? " is-loading" : ""}`} disabled={submitting}>
                 {submitting ? t.submitting : depositPercent > 0 ? t.submitPay : t.submitSend}
               </button>
             </p>

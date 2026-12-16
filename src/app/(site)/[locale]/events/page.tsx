@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { InquiryForm } from "@/components/InquiryForm";
+import { Photo } from "@/components/Photo";
 import { dictionaries, isLocale } from "@/lib/i18n/dictionaries";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -25,6 +26,7 @@ export default async function EventsPage({ params }: { params: Promise<{ locale:
       <section className="section">
         <div className="container split">
           <div>
+            <Photo src="/images/events/seminaire-1.jpg" alt={t.title} tone="green" icon="sparkles" className="events-photo" />
             <h2>{t.typesTitle}</h2>
             <ul className="tags">
               {t.types.map((e) => (

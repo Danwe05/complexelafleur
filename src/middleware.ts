@@ -52,38 +52,29 @@ export async function middleware(req: NextRequest) {
       return redirectRes;
     }
 
-    // 2. Si le token est encore valide (> 60s restantes), pas besoin d'appel réseau.
-    // Cela évite la race condition "refresh_token_already_used" lors de requêtes simultanées.
+    // 2. Rafraîchir ICI, jamais dans un Server Component (qui ne peut pas écrire les cookies :
+    //    le nouveau refresh token serait perdu et Supabase fermerait la session).
+    //    supabase-js rafraîchit de lui-même quand il reste moins de 90 s : on prend une marge plus large.
     const now = Math.floor(Date.now() / 1000);
     const expiresAt = session.expires_at ?? 0;
-    const isCloseToExpiry = expiresAt - now < 60;
+    if (expiresAt - now > 120) return res;
 
-    if (!isCloseToExpiry) {
-      return res;
-    }
-
-    // 3. Token expiré ou sur le point de l'être : on appelle getUser() pour déclencher le refresh.
     try {
       const { data: userData, error: userError } = await supabase.auth.getUser();
-      if (userError || !userData?.user) {
-        const redirectRes = NextResponse.redirect(new URL("/admin/login", req.url));
-        req.cookies.getAll().forEach((c) => {
-          if (c.name.startsWith("sb-")) {
-            redirectRes.cookies.set(c.name, "", { maxAge: 0, path: "/" });
-          }
-        });
-        return redirectRes;
-      }
-      return res;
+      if (userData?.user) return res;
+      // Session définitivement invalide (jeton révoqué, utilisateur supprimé) : retour à la connexion.
+      // Panne réseau ou erreur serveur passagère : on NE déconnecte PAS, la page réessaiera.
+      const status = (userError as { status?: number } | null)?.status;
+      const definitive = userError && (userError.name === "AuthSessionMissingError" || status === 400 || status === 401 || status === 403);
+      if (!definitive) return res;
     } catch {
-      const redirectRes = NextResponse.redirect(new URL("/admin/login", req.url));
-      req.cookies.getAll().forEach((c) => {
-        if (c.name.startsWith("sb-")) {
-          redirectRes.cookies.set(c.name, "", { maxAge: 0, path: "/" });
-        }
-      });
-      return redirectRes;
+      return res;
     }
+    const redirectRes = NextResponse.redirect(new URL("/admin/login", req.url));
+    req.cookies.getAll().forEach((c) => {
+      if (c.name.startsWith("sb-")) redirectRes.cookies.set(c.name, "", { maxAge: 0, path: "/" });
+    });
+    return redirectRes;
   }
 
   // Site public : redirection vers la langue préférée.

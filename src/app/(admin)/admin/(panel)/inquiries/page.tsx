@@ -3,6 +3,7 @@ import { formatDate } from "@/lib/format";
 import { toggleInquiry } from "../actions";
 import { getAdminDict } from "@/lib/admin-i18n";
 import { requireAdmin } from "@/lib/admin-auth";
+import { SubmitButton } from "@/components/SubmitButton";
 
 type Inquiry = {
   id: string;
@@ -63,9 +64,9 @@ export default async function InquiriesPage({ searchParams }: { searchParams: Pr
           <form action={toggleInquiry}>
             <input type="hidden" name="id" value={r.id} />
             <input type="hidden" name="handled" value={String(!r.handled)} />
-            <button className="btn btn-ghost btn-ghost-dark btn-sm" type="submit">
+            <SubmitButton className="btn btn-ghost btn-ghost-dark btn-sm">
               {r.handled ? t.reopen : t.markHandled}
-            </button>
+            </SubmitButton>
           </form>
         </article>
       ))}

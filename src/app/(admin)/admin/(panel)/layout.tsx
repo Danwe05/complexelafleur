@@ -4,6 +4,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { getAdminDict } from "@/lib/admin-i18n";
 import { sessionClient } from "@/lib/supabase/server";
 import { setAdminLang } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
+import { NavProgress } from "@/components/NavProgress";
 
 async function logout() {
   "use server";
@@ -17,6 +19,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const { lang, t } = await getAdminDict();
   return (
     <>
+      <NavProgress />
       <header className="admin-bar">
         <div className="container">
           <Link href="/admin" className="brand" aria-label={t.brand}>
@@ -27,6 +30,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </Link>
           <nav style={{ display: "flex", gap: 20, flexWrap: "wrap" }} aria-label={t.navLabel}>
             <Link href="/admin">{t.bookings}</Link>
+            <Link href="/admin/availability">{t.availability}</Link>
             <Link href="/admin/rooms">{t.rooms}</Link>
             <Link href="/admin/inquiries">{t.inquiries}</Link>
             <Link href="/admin/settings">{t.settings}</Link>
@@ -39,7 +43,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             </form>
             <form action={logout} style={{ display: "flex", gap: 12, alignItems: "center" }}>
               <span style={{ fontSize: "0.9rem", color: "#cfe3e1" }}>{user.email}</span>
-              <button className="btn btn-ghost btn-sm" type="submit">{t.logout}</button>
+              <SubmitButton className="btn btn-ghost btn-sm">{t.logout}</SubmitButton>
             </form>
           </div>
         </div>

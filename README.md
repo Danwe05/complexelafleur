@@ -9,7 +9,7 @@ Réservation en ligne, paiement de l'acompte par Orange Money ou MTN MoMo via Ca
 
 - **Public** : accueil, chambres, restaurant et bar, **Spa & Bien-être** (jacuzzi, hammam, sauna, piscine, avec demande de séance), événements (avec demande de devis), à propos, contact, mentions légales et confidentialité.
 - **Réservation** : le client choisit ses dates, puis sa chambre. Le total est calculé, l'acompte est payé via CamerPay, puis la **réception valide** la réservation depuis l'espace de gestion.
-- **Espace de gestion** (`/admin`) : réservations (confirmer, refuser, annuler, marquer un remboursement), chambres et tarifs, paramètres (acompte, horaires, contacts, conditions d'annulation), demandes de contact et de devis.
+- **Espace de gestion** (`/admin`) : réservations (confirmer, refuser, annuler, marquer un remboursement, **imprimer la fiche de réservation**), **disponibilités des chambres** (grille jour par jour et chambres marquées indisponibles), chambres et tarifs, paramètres (acompte, horaires, contacts, conditions d'annulation), demandes de contact et de devis.
 - **Sécurité des réservations** : la création passe par une fonction SQL atomique qui empêche la double réservation. Une réservation non payée bloque la chambre pendant une durée réglable (2 h par défaut), puis expire.
 
 ## Mise en route
@@ -17,7 +17,7 @@ Réservation en ligne, paiement de l'acompte par Orange Money ou MTN MoMo via Ca
 ### 1. Supabase
 
 1. Créez un projet sur [supabase.com](https://supabase.com).
-2. Dans **SQL Editor**, exécutez dans l'ordre `supabase/migrations/0001_init.sql`, `0002_room_images.sql`, `0003_fix_booking_reference.sql`, `0004_fixes.sql`, `0005_accueil_contacts.sql`, puis `supabase/seed.sql` (chambres d'exemple, à modifier ensuite depuis l'admin).
+2. Dans **SQL Editor**, exécutez dans l'ordre `supabase/migrations/0001_init.sql`, `0002_room_images.sql`, `0003_fix_booking_reference.sql`, `0004_fixes.sql`, `0005_accueil_contacts.sql`, `0006_petit_dejeuner.sql`, `0007_room_blocks.sql`, puis `supabase/seed.sql` (chambres d'exemple, à modifier ensuite depuis l'admin).
 3. Dans **Authentication > Sign In / Providers**, désactivez **Allow new users to sign up** : seul le compte de la réception doit exister.
 4. Dans **Authentication > Users**, créez le compte de la réception (e-mail + mot de passe).
 5. Donnez-lui l'accès admin, dans le SQL Editor :
@@ -45,6 +45,8 @@ npm run dev        # http://localhost:3000
 ## Mise à jour d'un projet existant
 
 Exécutez `supabase/migrations/0004_fixes.sql` dans le SQL Editor. Elle ajoute les colonnes `updated_at` manquantes, le bucket de photos `room-photos`, la fonction `mark_booking_paid` (paiement sans double réservation) et des références de réservation plus longues.
+
+Puis `supabase/migrations/0007_room_blocks.sql` : table des chambres indisponibles (admin > Disponibilités) ; elle met aussi à jour `room_availability` pour que le site public respecte ces blocages.
 
 Puis `supabase/migrations/0005_accueil_contacts.sql` : nom « Complexe La Fleur - Obala », numéros (réception 6 20 21 18 22, réservations 6 51 60 13 55 et 6 59 67 61 97, WhatsApp 6 51 60 13 55) et horaires 10h – 19h. Tout se modifie ensuite dans l'admin > Paramètres.
 
